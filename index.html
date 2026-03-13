@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RS Truck & Trailer Repair Inc — Service Area Map</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1120}
+
+/* HERO */
+.hero{background:#c0392b;padding:18px 20px;text-align:center;position:relative}
+.hero::after{content:'';display:block;height:4px;background:linear-gradient(90deg,#c0392b,#FFD700,#c0392b);margin-top:16px}
+.hero-title{font-size:22px;font-weight:800;color:#fff;line-height:1.25;margin-bottom:4px}
+.hero-title span{color:#FFD700}
+.hero-sub{font-size:12px;color:rgba(255,255,255,0.85);margin-bottom:12px}
+.phone-pill{display:inline-flex;align-items:center;gap:10px;background:rgba(0,0,0,0.25);border:1.5px solid rgba(255,215,0,0.5);border-radius:50px;padding:8px 20px;margin-bottom:12px}
+.phone-icon{width:32px;height:32px;background:#FFD700;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;animation:rng 2s infinite}
+@keyframes rng{0%,100%{transform:scale(1)}40%{transform:scale(1.15)}60%{transform:scale(0.95)}}
+.phone-num{font-size:22px;font-weight:800;color:#FFD700;letter-spacing:1px}
+.cta-btn{display:inline-block;background:#FFD700;color:#7f0000;font-size:13px;font-weight:800;padding:11px 32px;border-radius:30px;cursor:pointer;letter-spacing:0.5px;text-decoration:none;animation:btnp 2.2s infinite}
+@keyframes btnp{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+/* MAP */
+.map-section{padding:18px 16px 20px;background:#0b1120}
+.sec-label{text-align:center;font-size:10px;font-weight:700;letter-spacing:2px;color:#c0392b;text-transform:uppercase;margin-bottom:5px}
+.sec-title{text-align:center;font-size:18px;font-weight:800;color:#fff;margin-bottom:3px}
+.sec-title span{color:#FFD700}
+.sec-sub{text-align:center;font-size:12px;color:#7a8fbb;margin-bottom:14px}
+.map-canvas-wrap{background:#0d1830;border:2px solid #1e3a6e;border-radius:16px;overflow:hidden}
+canvas{width:100%;display:block}
+
+/* CITY CARDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;margin-bottom:12px}
+.city-card{background:#111d38;border:1.5px solid #1e3a6e;border-radius:14px;padding:12px 11px;display:flex;align-items:flex-start;gap:9px;position:relative;overflow:hidden}
+.city-card.hq{border-color:#FFD700;background:#1c1500}
+.card-top{position:absolute;top:0;left:0;right:0;height:3px}
+.hq .card-top{background:#FFD700}
+.city-card:not(.hq) .card-top{background:#c0392b}
+.pin-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-name{font-size:12px;font-weight:700;color:#fff;margin-bottom:2px}
+.hq .ci-name{color:#FFD700}
+.ci-tag{font-size:10px;color:#7a8fbb;margin-bottom:5px}
+.ci-num{font-size:11px;font-weight:700;color:#c0392b;display:flex;align-items:center;gap:4px}
+.hq .ci-num{color:#FFD700}
+.live{width:7px;height:7px;background:#22c55e;border-radius:50%;animation:lp 1.6s infinite;flex-shrink:0;display:inline-block}
+@keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.6)}}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:0}
+.stat{background:#111d38;border:1px solid #1e3a6e;border-radius:10px;padding:10px 6px;text-align:center}
+.stat-n{font-size:20px;font-weight:800;color:#FFD700}
+.stat-l{font-size:9px;color:#7a8fbb;text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+
+/* CALL BAR */
+.call-bar{background:#c0392b;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cb-left{display:flex;align-items:center;gap:12px}
+.cb-icon{width:44px;height:44px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;animation:rng 2s infinite;flex-shrink:0}
+.cb-label{font-size:10px;color:rgba(255,255,255,0.75);text-transform:uppercase;letter-spacing:1px}
+.cb-num{font-size:20px;font-weight:800;color:#FFD700}
+.cb-avail{display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,0.7);margin-top:2px}
+.cb-btn{background:#FFD700;color:#7f0000;font-size:13px;font-weight:800;padding:11px 24px;border-radius:30px;cursor:pointer;white-space:nowrap;text-decoration:none;animation:btnp 2.2s infinite}
+
+/* FOOTER */
+.footer{background:#070e20;padding:14px;text-align:center;border-top:1px solid #1e3a6e}
+.footer p{font-size:11px;color:#4a5a80;margin-bottom:3px}
+.footer strong{color:#7a8fbb}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.7);text-transform:uppercase;margin-bottom:6px">🚛 New Jersey's Trusted Mobile Repair Service</div>
+  <div class="hero-title">Truck &amp; Trailer Broke Down?<br><span>We Come To You — Fast!</span></div>
+  <div class="hero-sub">On-site repair across 6 New Jersey cities &nbsp;·&nbsp; Available 24 hours, 7 days a week</div>
+  <div class="phone-pill">
+    <div class="phone-icon">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.07 1.18 2 2 0 012.07 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+    </div>
+    <div class="phone-num">+1-732-781-5109</div>
+  </div><br>
+  <a class="cta-btn" href="tel:+17327815109">📞 Call Now — Get Help Immediately</a>
+</div>
+
+<!-- MAP SECTION -->
+<div class="map-section">
+  <div class="sec-label">Live Service Coverage</div>
+  <div class="sec-title">Serving All Across <span>New Jersey</span></div>
+  <div class="sec-sub">Based in Carteret — our technician visits every city!</div>
+
+  <div class="map-canvas-wrap">
+    <canvas id="mapCanvas" width="700" height="420"></canvas>
+  </div>
+
+  <!-- City Cards -->
+  <div class="grid-2">
+    <div class="city-card hq">
+      <div class="card-top"></div>
+      <div class="pin-ico" style="background:#2d1f00">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#FFD700" stroke="none"/></svg>
+      </div>
+      <div><div class="ci-name">⭐ Carteret, NJ — HQ</div><div class="ci-tag">Main Location</div><div class="ci-num"><span class="live"></span>+1-732-781-5109</div></div>
+    </div>
+    <div class="city-card">
+      <div class="card-top"></div>
+      <div class="pin-ico" style="background:#1a0d0d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#ef4444" stroke="none"/></svg></div>
+      <div><div class="ci-name">Edison, NJ</div><div class="ci-tag">Mobile Response</div><div class="ci-num"><span class="live"></span>+1-732-781-5109</div></div>
+    </div>
+    <div class="city-card">
+      <div class="card-top"></div>
+      <div class="pin-ico" style="background:#1a0d0d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#ef4444" stroke="none"/></svg></div>
+      <div><div class="ci-name">Newark, NJ</div><div class="ci-tag">Emergency Repair</div><div class="ci-num"><span class="live"></span>+1-732-781-5109</div></div>
+    </div>
+    <div class="city-card">
+      <div class="card-top"></div>
+      <div class="pin-ico" style="background:#1a0d0d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#ef4444" stroke="none"/></svg></div>
+      <div><div class="ci-name">Elizabeth, NJ</div><div class="ci-tag">On-Site Repair</div><div class="ci-num"><span class="live"></span>+1-732-781-5109</div></div>
+    </div>
+    <div class="city-card">
+      <div class="card-top"></div>
+      <div class="pin-ico" style="background:#1a0d0d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#ef4444" stroke="none"/></svg></div>
+      <div><div class="ci-name">New Brunswick, NJ</div><div class="ci-tag">Roadside Assist</div><div class="ci-num"><span class="live"></span>+1-732-781-5109</div></div>
+    </div>
+    <div class="city-card">
+      <div class="card-top"></div>
+      <div class="pin-ico" style="background:#1a0d0d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5" fill="#ef4444" stroke="none"/></svg></div>
+      <div><div class="ci-name">Trenton, NJ</div><div class="ci-tag">Roadside Service</div><div class="ci-num"><span class="live"></span>+1-732-781-5109</div></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n">24/7</div><div class="stat-l">Always Open</div></div>
+    <div class="stat"><div class="stat-n">6+</div><div class="stat-l">NJ Cities</div></div>
+    <div class="stat"><div class="stat-n" style="color:#22c55e">Fast</div><div class="stat-l">Response</div></div>
+  </div>
+</div>
+
+<!-- CALL BAR -->
+<div class="call-bar">
+  <div class="cb-left">
+    <div class="cb-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.07 1.18 2 2 0 012.07 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+    </div>
+    <div>
+      <div class="cb-label">Call Us Anytime — We Answer 24/7</div>
+      <div class="cb-num">+1-732-781-5109</div>
+      <div class="cb-avail"><span class="live"></span> Technicians Available Now</div>
+    </div>
+  </div>
+  <a class="cb-btn" href="tel:+17327815109">📞 Call Now</a>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p><strong>RS Truck &amp; Trailer Repair Inc</strong></p>
+  <p>Carteret, NJ &nbsp;·&nbsp; +1-732-781-5109 &nbsp;·&nbsp; Serving all of New Jersey</p>
+</div>
+
+<script>
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+const W = 700, H = 420;
+
+const cities = [
+  {name:'Carteret',label:'★ HQ',x:345,y:245,hq:true},
+  {name:'Newark',    label:'Newark',       x:210,y:148,hq:false},
+  {name:'Elizabeth', label:'Elizabeth',    x:268,y:182,hq:false},
+  {name:'Edison',    label:'Edison',       x:430,y:215,hq:false},
+  {name:'New Brunswick',label:'New Brunswick',x:400,y:285,hq:false},
+  {name:'Trenton',   label:'Trenton',      x:235,y:335,hq:false},
+];
+
+const route = [0,1,2,0,3,4,0,5,0];
+let routeIdx = 0;
+let progress = 0;
+const SPEED = 0.007;
+let stepCount = 0;
+let arrivalPause = 0;
+let walkerX = cities[0].x;
+let walkerY = cities[0].y;
+let facingRight = true;
+let trail = [];
+let nameAlpha = 0;
+let nameFading = 1; // 1=fade in, -1=fade out
+
+function ease(t){return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+
+function drawGround(){
+  ctx.fillStyle='#0d1830';
+  ctx.fillRect(0,0,W,H);
+  // ground
+  ctx.fillStyle='#101e3a';
+  ctx.beginPath();
+  ctx.moveTo(0,H*0.42);ctx.lineTo(W,H*0.42);ctx.lineTo(W,H);ctx.lineTo(0,H);
+  ctx.fill();
+  // grid
+  ctx.strokeStyle='#18294a';ctx.lineWidth=0.6;
+  for(let y=H*0.42;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  for(let i=0;i<=12;i++){let bx=(W/12)*i;ctx.beginPath();ctx.moveTo(bx,H);ctx.lineTo(W/2,H*0.42);ctx.stroke();}
+}
+
+function drawRoads(){
+  const pairs=[[0,1],[0,2],[0,3],[0,4],[0,5],[1,2],[3,4],[2,5]];
+  pairs.forEach(([a,b])=>{
+    const ca=cities[a],cb=cities[b];
+    ctx.beginPath();ctx.moveTo(ca.x,ca.y);ctx.lineTo(cb.x,cb.y);
+    ctx.strokeStyle='#1f3468';ctx.lineWidth=10;ctx.stroke();
+    ctx.setLineDash([14,9]);
+    ctx.beginPath();ctx.moveTo(ca.x,ca.y);ctx.lineTo(cb.x,cb.y);
+    ctx.strokeStyle='rgba(255,215,0,0.18)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.setLineDash([]);
+  });
+}
+
+function drawBuildings(){
+  const blds=[
+    {x:55,y:155,w:38,h:58,d:11},
+    {x:110,y:172,w:26,h:40,d:9},
+    {x:560,y:150,w:44,h:62,d:13},
+    {x:510,y:168,w:30,h:46,d:10},
+    {x:478,y:160,w:22,h:32,d:8},
+    {x:148,y:298,w:32,h:42,d:9},
+    {x:580,y:292,w:28,h:38,d:9},
+    {x:82,y:310,w:24,h:30,d:7},
+  ];
+  blds.forEach(b=>{
+    ctx.fillStyle='#0e1e3a';ctx.fillRect(b.x+b.d,b.y+b.d,b.w,b.h);
+    ctx.fillStyle='#152040';ctx.strokeStyle='#243565';ctx.lineWidth=0.8;
+    ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeRect(b.x,b.y,b.w,b.h);
+    ctx.fillStyle='#1c2d58';
+    ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+b.d,b.y+b.d);
+    ctx.lineTo(b.x+b.w+b.d,b.y+b.d);ctx.lineTo(b.x+b.w,b.y);ctx.closePath();
+    ctx.fill();ctx.stroke();
+    for(let wy=b.y+8;wy<b.y+b.h-8;wy+=14){
+      for(let wx=b.x+5;wx<b.x+b.w-5;wx+=12){
+        ctx.fillStyle=Math.random()>0.45?'#2a4a80':'#0a1428';
+        ctx.fillRect(wx,wy,8,8);
+      }
+    }
+  });
+}
+
+function drawTrail(){
+  if(trail.length<2)return;
+  ctx.beginPath();ctx.moveTo(trail[0].x,trail[0].y);
+  for(let i=1;i<trail.length;i++) ctx.lineTo(trail[i].x,trail[i].y);
+  ctx.strokeStyle='rgba(255,215,0,0.4)';ctx.lineWidth=2;
+  ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+}
+
+// Draw truck icon inside pin bubble
+function drawTruckIcon(cx,cy,col){
+  ctx.save();
+  ctx.translate(cx-8,cy-6);
+  ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.lineJoin='round';
+  // trailer
+  ctx.strokeRect(0,2,10,7);
+  // cab
+  ctx.beginPath();ctx.moveTo(10,3);ctx.lineTo(15,3);ctx.lineTo(15,9);ctx.lineTo(10,9);ctx.stroke();
+  // windshield
+  ctx.fillStyle=col;ctx.globalAlpha=0.5;
+  ctx.fillRect(10.5,3.5,4,3.5);ctx.globalAlpha=1;
+  // wheels
+  ctx.beginPath();ctx.arc(3,9.5,1.5,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.arc(12,9.5,1.5,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
+
+function drawPins(activeCityIdx){
+  cities.forEach((c,i)=>{
+    const pulse=0.5+0.5*Math.sin(Date.now()*0.003+i);
+    const isActive=i===activeCityIdx;
+
+    // outer glow ring
+    ctx.beginPath();
+    ctx.arc(c.x,c.y,c.hq?20+pulse*9:15+pulse*6,0,Math.PI*2);
+    ctx.strokeStyle=c.hq?`rgba(255,215,0,${0.12+pulse*0.18})`:`rgba(192,57,43,${0.12+pulse*0.18})`;
+    ctx.lineWidth=2;ctx.stroke();
+
+    // pin stick
+    ctx.beginPath();ctx.moveTo(c.x,c.y-4);ctx.lineTo(c.x,c.y-(c.hq?36:30));
+    ctx.strokeStyle=c.hq?'#FFD700':'#c0392b';ctx.lineWidth=2.5;ctx.stroke();
+
+    // pin bubble
+    const pr=c.hq?18:14;
+    ctx.beginPath();ctx.arc(c.x,c.y-(c.hq?54:46),pr,0,Math.PI*2);
+    ctx.fillStyle=c.hq?'#c0392b':'#0d1e40';ctx.fill();
+    ctx.strokeStyle=c.hq?'#FFD700':'#c0392b';ctx.lineWidth=2;ctx.stroke();
+
+    // truck icon inside bubble
+    drawTruckIcon(c.x,c.y-(c.hq?54:46),c.hq?'#FFD700':'#c0392b');
+
+    // label pill
+    const lw=c.label.length*7+18;
+    const lx=c.x-lw/2;const ly=c.y-(c.hq?78:66);
+    ctx.fillStyle=c.hq?'#c0392b':'#0d1e40';
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(lx,ly,lw,15,6);
+    else ctx.rect(lx,ly,lw,15);
+    ctx.fill();
+    ctx.strokeStyle=c.hq?'#FFD700':'#c0392b';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle=c.hq?'#FFD700':'#fff';
+    ctx.font=`bold ${c.hq?9:8}px Segoe UI,sans-serif`;
+    ctx.textAlign='center';
+    ctx.fillText(c.label,c.x,ly+10.5);
+
+    // arrival burst
+    if(isActive&&arrivalPause>0){
+      const b=arrivalPause/50;
+      ctx.beginPath();ctx.arc(c.x,c.y,b*35,0,Math.PI*2);
+      ctx.strokeStyle=c.hq?`rgba(255,215,0,${b})`:`rgba(255,100,80,${b})`;
+      ctx.lineWidth=3;ctx.stroke();
+    }
+  });
+}
+
+function drawCompanyName(x,y,alpha){
+  if(alpha<=0)return;
+  const text='RS Truck & Trailer Repair Inc';
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  const tw=ctx.measureText(text).width;
+  const bw=tw+24;const bh=22;
+  const bx=x-bw/2;const by=y-62;
+
+  // glow behind
+  ctx.shadowColor='#FFD700';ctx.shadowBlur=14;
+  ctx.fillStyle='#c0392b';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(bx,by,bw,bh,11);
+  else ctx.rect(bx,by,bw,bh);
+  ctx.fill();
+  ctx.shadowBlur=0;
+
+  // border
+  ctx.strokeStyle='#FFD700';ctx.lineWidth=1.8;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(bx,by,bw,bh,11);
+  else ctx.rect(bx,by,bw,bh);
+  ctx.stroke();
+
+  // text
+  ctx.fillStyle='#FFD700';
+  ctx.font='bold 9px Segoe UI,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText(text,x,by+14.5);
+
+  // arrow pointing down to man
+  ctx.beginPath();ctx.moveTo(x,by+bh);ctx.lineTo(x-5,by+bh+7);ctx.lineTo(x+5,by+bh+7);ctx.closePath();
+  ctx.fillStyle='#c0392b';ctx.fill();
+  ctx.strokeStyle='#FFD700';ctx.lineWidth=1;ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawWalker(x,y,facing,step){
+  const lg=Math.sin(step*0.28)*9;
+  const ag=Math.cos(step*0.28)*8;
+  const bob=Math.abs(Math.sin(step*0.28))*-3;
+
+  ctx.save();ctx.translate(x,y+bob);
+  if(!facing) ctx.scale(-1,1);
+
+  // shadow
+  ctx.beginPath();ctx.ellipse(0,16,10,3,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fill();
+
+  // legs
+  ctx.strokeStyle='#1565c0';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-2,5);ctx.lineTo(-6+lg,16);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(2,5);ctx.lineTo(6-lg,16);ctx.stroke();
+
+  // body
+  ctx.strokeStyle='#e53935';ctx.lineWidth=4.5;
+  ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(0,5);ctx.stroke();
+
+  // arms
+  ctx.strokeStyle='#ef9a9a';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(-2,-3);ctx.lineTo(-11+ag,-10+ag*0.4);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(2,-3);ctx.lineTo(11-ag,-10-ag*0.4);ctx.stroke();
+
+  // head
+  ctx.beginPath();ctx.arc(0,-18,7.5,0,Math.PI*2);
+  ctx.fillStyle='#FFCCBC';ctx.fill();
+  ctx.strokeStyle='#bf360c';ctx.lineWidth=1.2;ctx.stroke();
+
+  // hair
+  ctx.fillStyle='#4e342e';
+  ctx.beginPath();ctx.arc(0,-22,5.5,Math.PI,0);ctx.fill();
+
+  // hard hat - gold
+  ctx.fillStyle='#FFD700';
+  ctx.beginPath();ctx.ellipse(0,-25,9,4.5,0,Math.PI,0);ctx.fill();
+  ctx.fillRect(-9,-27,18,3.5);
+  ctx.strokeStyle='#b8860b';ctx.lineWidth=0.8;
+  ctx.beginPath();ctx.ellipse(0,-25,9,4.5,0,Math.PI,0);ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawBranding(){
+  // top-left card
+  ctx.fillStyle='rgba(192,57,43,0.93)';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(12,12,172,36,9);
+  else ctx.rect(12,12,172,36);
+  ctx.fill();
+  ctx.strokeStyle='#FFD700';ctx.lineWidth=1;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(12,12,172,36,9);
+  else ctx.rect(12,12,172,36);
+  ctx.stroke();
+  ctx.fillStyle='#FFD700';ctx.font='bold 9.5px Segoe UI,sans-serif';ctx.textAlign='left';
+  ctx.fillText('RS TRUCK & TRAILER REPAIR INC',20,29);
+  ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font='8px Segoe UI,sans-serif';
+  ctx.fillText('+1-732-781-5109 · Carteret, NJ',20,42);
+
+  // legend bottom-right
+  ctx.fillStyle='rgba(10,20,45,0.9)';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(W-178,H-56,166,44,9);
+  else ctx.rect(W-178,H-56,166,44);
+  ctx.fill();
+  ctx.strokeStyle='#1e3a6e';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.arc(W-158,H-37,5,0,Math.PI*2);ctx.fillStyle='#FFD700';ctx.fill();
+  ctx.fillStyle='#FFD700';ctx.font='bold 8px sans-serif';ctx.textAlign='left';
+  ctx.fillText('HQ — Carteret, NJ',W-149,H-33);
+  ctx.beginPath();ctx.arc(W-158,H-20,5,0,Math.PI*2);ctx.fillStyle='#c0392b';ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='8px sans-serif';
+  ctx.fillText('Service Locations',W-149,H-16);
+}
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+
+  const fromCity=cities[route[routeIdx]];
+  const toCity=cities[route[(routeIdx+1)%route.length]];
+
+  if(arrivalPause>0){
+    arrivalPause--;
+    walkerX=toCity.x;walkerY=toCity.y;
+    nameAlpha=Math.min(nameAlpha+0.04,1);
+    nameFading=1;
+  } else {
+    if(nameFading===1&&nameAlpha>=1) nameFading=-1;
+    nameAlpha=Math.max(0,nameAlpha+nameFading*0.03);
+
+    progress=Math.min(progress+SPEED,1);
+    const t=ease(progress);
+    walkerX=fromCity.x+(toCity.x-fromCity.x)*t;
+    walkerY=fromCity.y+(toCity.y-fromCity.y)*t;
+    facingRight=toCity.x>=fromCity.x;
+    trail.push({x:walkerX,y:walkerY});
+    if(trail.length>65) trail.shift();
+
+    if(progress>=1){
+      progress=0;
+      routeIdx=(routeIdx+1)%route.length;
+      trail=[];
+      arrivalPause=55;
+      nameAlpha=0;nameFading=1;
+    }
+    stepCount+=4;
+  }
+
+  const activeCityIdx=route[(routeIdx+1)%route.length];
+
+  drawGround();
+  drawBuildings();
+  drawRoads();
+  drawTrail();
+  drawPins(activeCityIdx);
+  drawCompanyName(walkerX,walkerY,nameAlpha);
+  drawWalker(walkerX,walkerY,facingRight,stepCount);
+  drawBranding();
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
